@@ -1,0 +1,127 @@
+name: Autograding Tests
+'on':
+- push
+- repository_dispatch
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    - name: Invalid First Digit Test
+      id: invalid-first-digit-test
+      uses: classroom-resources/autograding-io-grader@v1
+      with:
+        test-name: Invalid First Digit Test
+        setup-command: javac Calculator.java
+        command: java Calculator
+        input: |-
+          39
+          3
+          +
+        expected-output: Invalid number
+        comparison-method: contains
+        timeout: 2
+        max-score: 2
+    - name: Invalid Second Digit Test
+      id: invalid-second-digit-test
+      uses: classroom-resources/autograding-io-grader@v1
+      with:
+        test-name: Invalid Second Digit Test
+        setup-command: javac Calculator.java
+        command: java Calculator
+        input: 5 15 -
+        expected-output: Invalid number
+        comparison-method: contains
+        timeout: 2
+        max-score: 2
+    - name: Invalid Operator Test
+      id: invalid-operator-test
+      uses: classroom-resources/autograding-io-grader@v1
+      with:
+        test-name: Invalid Operator Test
+        setup-command: javac Calculator.java
+        command: java Calculator
+        input: 2 3 %
+        expected-output: Invalid operator
+        comparison-method: contains
+        timeout: 2
+        max-score: 2
+    - name: Addition Test
+      id: addition-test
+      uses: classroom-resources/autograding-io-grader@v1
+      with:
+        test-name: Addition Test
+        setup-command: javac Calculator.java
+        command: java Calculator
+        input: 4 5 +
+        expected-output: four plus five is 9
+        comparison-method: contains
+        timeout: 2
+        max-score: 2
+    - name: Subtraction Test
+      id: subtraction-test
+      uses: classroom-resources/autograding-io-grader@v1
+      with:
+        test-name: Subtraction Test
+        setup-command: javac Calculator.java
+        command: java Calculator
+        input: 9 5 -
+        expected-output: nine minus five is 4
+        comparison-method: contains
+        timeout: 2
+        max-score: 2
+    - name: Multiplication Test
+      id: multiplication-test
+      uses: classroom-resources/autograding-io-grader@v1
+      with:
+        test-name: Multiplication Test
+        setup-command: javac Calculator.java
+        command: java Calculator
+        input: 2 5 *
+        expected-output: two multiplied by five is 10
+        comparison-method: contains
+        timeout: 2
+        max-score: 2
+    - name: Division by Zero Test
+      id: division-by-zero-test
+      uses: classroom-resources/autograding-io-grader@v1
+      with:
+        test-name: Division by Zero Test
+        setup-command: javac Calculator.java
+        command: java Calculator
+        input: 4 0 /
+        expected-output: Division by zero is not allowed
+        comparison-method: contains
+        timeout: 2
+        max-score: 2
+    - name: Division Test
+      id: division-test
+      uses: classroom-resources/autograding-io-grader@v1
+      with:
+        test-name: Division Test
+        setup-command: javac Calculator.java
+        command: java Calculator
+        input: 8 4 /
+        expected-output: eight divided by four is 2
+        comparison-method: contains
+        timeout: 2
+        max-score: 2
+    - name: Autograding Reporter
+      uses: classroom-resources/autograding-grading-reporter@v1
+      env:
+        INVALID-FIRST-DIGIT-TEST_RESULTS: "${{steps.invalid-first-digit-test.outputs.result}}"
+        INVALID-SECOND-DIGIT-TEST_RESULTS: "${{steps.invalid-second-digit-test.outputs.result}}"
+        INVALID-OPERATOR-TEST_RESULTS: "${{steps.invalid-operator-test.outputs.result}}"
+        ADDITION-TEST_RESULTS: "${{steps.addition-test.outputs.result}}"
+        SUBTRACTION-TEST_RESULTS: "${{steps.subtraction-test.outputs.result}}"
+        MULTIPLICATION-TEST_RESULTS: "${{steps.multiplication-test.outputs.result}}"
+        DIVISION-BY-ZERO-TEST_RESULTS: "${{steps.division-by-zero-test.outputs.result}}"
+        DIVISION-TEST_RESULTS: "${{steps.division-test.outputs.result}}"
+      with:
+        runners: invalid-first-digit-test,invalid-second-digit-test,invalid-operator-test,addition-test,subtraction-test,multiplication-test,division-by-zero-test,division-test
